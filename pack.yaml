@@ -1,0 +1,35 @@
+id: jsonata
+name: JSONata (MQTT)
+description: >-
+  Reads any JSON message from an MQTT topic and turns it into readings with a JSONata expression you write. The
+  topic is on the node's broker (MQTT_HOST), or on a second broker of your choice (JSONATA_HOST). For feeds you do
+  not control, with nothing between the feed and the node.
+author: Davide Gomba (wild pack)
+version: 0.3.0
+requires: { node: ">=0.83.0" }
+kind: code
+metrics: []
+scales: [community]
+pip: ["jsonata-python==0.7.0", "paho-mqtt>=2.0"]
+env:
+  - "# jsonata: the topic to read. Wildcards + and # are allowed. Restart after changing it."
+  - "JSONATA_TOPIC="
+  - "# jsonata: the expression, on one line. It must return an object of metric: number, e.g. {\"temp\": main.temp}"
+  - "JSONATA_EXPR="
+  - "# jsonata: the sensor's id on this node. Blank: taken from the topic."
+  - "JSONATA_SENSOR="
+  - "# jsonata: a second broker to read the topic from. Blank: the node's own broker (MQTT_HOST). Restart after changing."
+  - "JSONATA_HOST="
+  - "# jsonata: its port. Blank: 1883, or 8883 with TLS"
+  - "JSONATA_PORT="
+  - "# jsonata: 1 to connect with TLS"
+  - "JSONATA_TLS="
+  - "# jsonata: the second broker's user and password, if it asks for them"
+  - "JSONATA_USER="
+  - "JSONATA_PASS="
+secrets: [JSONATA_PASS]
+needs:
+  - a broker: the node's own (MQTT_HOST) or a second one (JSONATA_HOST)
+  - PACKS_ALLOW_CODE=1, because a wild pack's code runs only with it
+thresholds: >-
+  None. It raises no alert. It stores what the expression returns.
