@@ -31,6 +31,9 @@ The topic is there too, as `$topic` and, split on `/`, as `$levels`. For a devic
 `casa/cucina/temp`: `{"sensor": $levels[1], $levels[2]: $number($)}` stores `temp` for the sensor `cucina`.
 A message that is not JSON reaches the expression as text.
 
+To keep only some messages, return nothing for the others: `confidence > 70 ? {"tiger": confidence} : undefined`.
+A message the expression drops is counted as `skipped` in `/health`, not as an error.
+
 ## Seeing what arrives
 
 `GET /health` carries `jsonata`: the broker, whether the second one is connected, how many messages wait for the

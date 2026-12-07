@@ -45,4 +45,13 @@ assert core.transform("demo/terrazzo/weather", MSG) is None and core.state["last
 os.environ["JSONATA_EXPR"] = ""
 assert core.transform("demo/terrazzo/weather", MSG) is None and "empty" in core.state["last_error"]
 
+# a filter: returning nothing drops the message on purpose, counted as skipped and not as an error
+os.environ["JSONATA_EXPR"] = 'confidence > 70 ? {"sensor": "camera-1", animal & "_confidence": confidence} : undefined'
+core.state["last_error"] = None
+before = core.state["skipped"]
+assert core.transform("demo/camera-1/detections", b'{"animal": "tiger", "confidence": 65}') is None
+assert core.state["skipped"] == before + 1 and core.state["last_error"] is None
+sensors, readings = core.transform("demo/camera-1/detections", b'{"animal": "tiger", "confidence": 82}')
+assert readings[0][1:] == ("jsonata-camera-1", "tiger_confidence", 82.0)
+
 print("ok")

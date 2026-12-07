@@ -36,7 +36,7 @@ def get(key: str) -> str:
 TOPIC = get("JSONATA_TOPIC")
 HOST = get("JSONATA_HOST")
 state: dict = {"topic": TOPIC, "broker": HOST or "the node's own", "connected": None if HOST else "n/a",
-               "messages": 0, "stored": 0, "waiting": 0, "last_topic": None, "last_message": None,
+               "messages": 0, "stored": 0, "skipped": 0, "waiting": 0, "last_topic": None, "last_message": None,
                "last_result": None, "last_error": None}
 _compiled: dict = {}
 _buffer: deque = deque(maxlen=5000)
@@ -94,6 +94,11 @@ def transform(topic: str, payload: bytes):
         expr.assign("topic", topic)                 # $topic      "casa/cucina/temp"
         expr.assign("levels", topic.split("/"))     # $levels[1]  "cucina"
         out = expr.evaluate(data)
+        if out is None or out == []:
+            # nothing returned on purpose, e.g. `confidence > 70 ? {...} : undefined`: a filter, not an error
+            state["skipped"] += 1
+            state["last_result"] = None
+            return None
         state["last_result"] = json.dumps(out, default=str)[:500]
         sensors, readings = {}, []
         for row in (out if isinstance(out, list) else [out]):
